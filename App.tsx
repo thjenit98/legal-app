@@ -22,10 +22,11 @@ function App() {
 }
 
 function AppContent() {
-  const [recordMinute, setRecordMinute] = useState(0);
+  const [recordSecond, setRecordSecond] = useState(0);
   const [isStarted, setIsStarted] = useState(false);
   const [text, setText] = useState('');
   const subscriptionRef = useRef<any>(null);
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
     // request permissions early
@@ -35,37 +36,48 @@ function AppContent() {
       //   Alert.alert('Permission', 'Microphone permission is required');
       // }
     });
+
+    return () => {
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+      }
+    };
   }, []);
 
-  const record = (recording: boolean) => {
-    const interval = setInterval(() => {
-      setRecordMinute((prev) => prev + 1);
-    }, 60000);
+  const startRecording = () => {
+    intervalRef.current = setInterval(() => {
+      setRecordSecond(prev => prev + 1);
+    }, 1000);
 
-    if (!recording) {
-      clearInterval(interval);
-      setRecordMinute(0);
-      stopListening(subscriptionRef.current);
+    setText('');
+    subscriptionRef.current = startListening((t) => {
+      setText(t);
+    });
 
-      Alert.alert('Transcription', text || 'No text transcribed');
-    } else {
-      setText('');
-      subscriptionRef.current = startListening((t) => {
-        setText(t);
-      });
+    setIsStarted(true);
+  }
+
+  const stopRecording = () => {
+    if (intervalRef.current) {
+      clearInterval(intervalRef.current);
+      intervalRef.current = null;
     }
 
-    setIsStarted(recording);
+    setRecordSecond(0);
+    stopListening(subscriptionRef.current);
+
+    Alert.alert('Transcription', text || 'No text transcribed');
+    setIsStarted(false);
   }
 
   return (
     <View style={styles.container}>
       <Text style={{ fontSize: 32, fontWeight: 700 }}>Welcome to LegalApp</Text>
-      <Text style={{ fontSize: 24, color: 'red', marginTop: 100 }}>{recordMinute} m</Text>
+      <Text style={{ fontSize: 24, color: 'red', marginTop: 100 }}>{recordSecond} s</Text>
       {isStarted ? (
-        <Button title='Stop record' color={'red'} onPress={() => record(false)}></Button>
+        <Button title='Stop record' color={'red'} onPress={() => stopRecording()}></Button>
       ) : (
-        <Button title='Start record' onPress={() => record(true)}></Button>
+        <Button title='Start record' onPress={() => startRecording()}></Button>
       )}
       <Text style={{ padding: 16 }}>{text}</Text>
     </View>

@@ -44,6 +44,8 @@ class SpeechRecognizer: RCTEventEmitter {
         request = SFSpeechAudioBufferRecognitionRequest()
         guard let request = request else { return }
 
+        request.shouldReportPartialResults = true  // ⚡ realtime partial results
+
         let recordingFormat = node.outputFormat(forBus: 0)
         node.installTap(onBus: 0, bufferSize: 1024, format: recordingFormat) { (buffer, _) in
             request.append(buffer)
@@ -56,19 +58,19 @@ class SpeechRecognizer: RCTEventEmitter {
             print("AudioEngine start error: \(error)")
         }
 
-        recognitionTask = recognizer?.recognitionTask(with: request) { result, error in
+        recognitionTask = recognizer?.recognitionTask(with: request, resultHandler: { result, error in
             if let result = result {
                 let transcription = result.bestTranscription.formattedString
                 self.sendEvent(withName: "onTranscription", body: ["text": transcription])
             }
 
-            if error != nil {
+            if error != nil || (result?.isFinal ?? false) {
                 self.audioEngine.stop()
                 node.removeTap(onBus: 0)
                 self.request = nil
                 self.recognitionTask = nil
             }
-        }
+        })
     }
 
     // MARK: - Stop Recording
