@@ -95,3 +95,22 @@ To learn more about React Native, take a look at the following resources:
 - [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
 - [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
 - [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+
+---------------------------------------------------
+**I. Fix pod install**
+    1. 
+    Error
+    /Library/Ruby/Gems/2.6.0/gems/activesupport-6.1.7.10/lib/active_support/logger_thread_safe_level.rb:16:in `<module:LoggerThreadSafeLevel>': uninitialized constant ActiveSupport::LoggerThreadSafeLevel::Logger (NameError)
+    Fix
+    sudo gem install concurrent-ruby -v 1.3.4
+    sudo gem uninstall concurrent-ruby -v 1.3.5
+
+    2. 
+    Error
+    checking for arm-apple-darwin-gcc... /Library/Developer/CommandLineTools/usr/bin/cc -arch arm64 -isysroot checking whether the C compiler works... no xcrun: error: SDK "iphoneos" cannot be located xcrun: error: SDK "iphoneos" cannot be located xcrun: error: SDK "iphoneos" cannot be located xcrun: error: unable to lookup item 'Path' in SDK 'iphoneos' /Users/quocthien/Library/Caches/CocoaPods/Pods/External/glog/2263bd123499e5b93b5efe24871be317-56839/missing: Unknown --is-lightweight' option Try /Users/quocthien/Library/Caches/CocoaPods/Pods/External/glog/2263bd123499e5b93b5efe24871be317-56839/missing --help' for more information configure: WARNING: 'missing' script is too old or missing configure: error: in /Users/quocthien/Library/Caches/CocoaPods/Pods/External/glog/2263bd123499e5b93b5efe24871be317-56839': configure: error: C compiler cannot create executables See config.log' for more details cp: src/glog/logging.h: No such file or directory
+
+    Fix
+    sudo xcode-select --reset
+    sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+    rm -rf ~/Library/Caches/CocoaPods
+    rm -rf Pods
